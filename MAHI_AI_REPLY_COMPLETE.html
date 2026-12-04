@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>MAHI AI REPLY</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1220;--panel:#121e30;--line:#2a3b55;--txt:#eef4ff;--muted:#aab8cc;--green:#25c99a;--gold:#f2c66d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}.hero{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#123e43,#19243b)}
+h1{margin:0;font-size:25px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.55}
+.card{margin-top:14px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+label{display:block;margin:12px 0 6px;font-weight:650}input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b1526;color:var(--txt);font:inherit}
+textarea{min-height:86px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:10px;padding:12px 15px;background:var(--green);color:#06261d;font-weight:800;font-size:14px;margin:10px 6px 0 0}
+button.alt{background:#2a3b55;color:var(--txt)}.output{white-space:pre-wrap;min-height:76px;padding:13px;margin-top:12px;border-radius:12px;background:#091321;border:1px dashed #405673;line-height:1.6}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.switchrow:last-child{border:0}.switchrow input{width:20px;height:20px;accent-color:var(--green)}
+.warn{margin-top:12px;padding:12px;border-left:3px solid var(--gold);border-radius:8px;background:#2b261b;color:#f8e9c9;font-size:13px;line-height:1.55}
+.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#183b36;color:#8ef0d1;font-size:12px;margin-top:8px}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}main{padding:12px}}
+</style>
+</head>
+<body><main>
+<header class="hero">
+  <h1>🤖 MAHI AI REPLY</h1>
+  <div class="muted">Offline Reply Assistant • Smart Price Negotiation</div>
+  <span class="pill">অফলাইন সহকারী মোড</span>
+</header>
+
+<section class="card">
+<h2>👤 অ্যাকাউন্ট তথ্য</h2>
+<div class="muted">উত্তরের পরিচিতি হিসেবে দেখানো হবে — এটি Telegram-এ লগইন বা সংযোগ করে না।</div>
+<label>Telegram Username</label><input value="@Dihan_24_7" readonly>
+<label>Telegram নম্বর</label><input value="+8801718304646" readonly>
+</section>
+
+<section class="card">
+<h2>⚙️ অটো-রিপ্লাই সেটিংস</h2>
+<div class="switchrow"><span>সহকারী চালু</span><input id="enabled" type="checkbox" checked></div>
+<div class="switchrow"><span>সবাইকে উত্তর তৈরির অনুমতি</span><input id="everyone" type="checkbox" checked></div>
+<div class="switchrow"><span>সাধারণ দ্রুত উত্তর</span><input id="simple" type="checkbox" checked></div>
+<div class="switchrow"><span>AI-ধাঁচের উত্তর সাজানো (অফলাইন নিয়ম)</span><input id="ai" type="checkbox" checked></div>
+<div class="muted">এই সুইচগুলো এই HTML সহকারীর ভেতরের আচরণ নিয়ন্ত্রণ করে; Telegram-এ মেসেজ পাঠায় না।</div>
+</section>
+
+<section class="card">
+<h2>💰 দাম ও দরদাম সেটিংস</h2>
+<div class="grid">
+ <div><label>পণ্যের নাম</label><input id="product" placeholder="যেমন: TikTok Account"></div>
+ <div><label>চাওয়া দাম (৳)</label><input id="asking" type="number" min="1" placeholder="1500"></div>
+ <div><label>সর্বনিম্ন দাম (৳)</label><input id="minimum" type="number" min="1" placeholder="1200"></div>
+ <div><label>প্রথম পাল্টা প্রস্তাব (৳)</label><input id="counter" type="number" min="1" placeholder="1400"></div>
+</div>
+<label>উত্তরের ধরন</label><select id="style"><option value="friendly">ভদ্র ও বন্ধুত্বপূর্ণ</option><option value="firm">ভদ্র কিন্তু দৃঢ়</option></select>
+<button onclick="saveSettings()">সেটিংস সেভ করুন</button>
+<small id="saved"></small>
+</section>
+
+<section class="card">
+<h2>💬 মেসেজের উত্তর তৈরি করুন</h2>
+<label>ক্রেতার মেসেজ এখানে লিখুন</label>
+<textarea id="incoming" placeholder="যেমন: ৮০০ টাকা হলে নিবো / দাম কত? / শেষ কত?"></textarea>
+<button onclick="generate()">উত্তর তৈরি করুন</button>
+<button class="alt" onclick="copyText()">উত্তর কপি করুন</button>
+<div class="output" id="answer">ক্রেতার মেসেজ লিখে “উত্তর তৈরি করুন” চাপুন।</div>
+</section>
+
+<section class="card">
+<h2>📝 সাধারণ দ্রুত উত্তর</h2>
+<label>আপনি ব্যস্ত থাকলে এই উত্তরটি ব্যবহার করুন</label>
+<textarea id="quick">আসসালামু আলাইকুম। আপনার মেসেজ পেয়েছি। একটু সময় দিন, আমি শিগগিরই উত্তর দিচ্ছি। ধন্যবাদ।</textarea>
+<button class="alt" onclick="copyQuick()">দ্রুত উত্তর কপি করুন</button>
+</section>
+
+<section class="card">
+<h2>📌 কীভাবে ব্যবহার করবেন</h2>
+<div class="muted">১. পণ্যের নাম, চাওয়া দাম ও সর্বনিম্ন দাম লিখুন।<br>২. ক্রেতার মেসেজ পেস্ট করুন।<br>৩. উত্তর তৈরি করে কপি করুন।<br>৪. Telegram খুলে নিজে উত্তর পাঠান।<br><br>এই ফাইলটি ফোনে সেভ করে অফলাইনেও খুলতে পারবেন।</div>
+<div class="warn"><b>সীমাবদ্ধতা:</b> এটি একটি অফলাইন HTML সহকারী, পূর্ণ Telegram Auto Reply অ্যাপ নয়। এটি Telegram ইনবক্স পড়তে, ব্যাকগ্রাউন্ডে চলতে, নিজে মেসেজ পাঠাতে বা ফোন অফলাইনে থাকলে নতুন মেসেজ পেতে পারে না। HTML দিয়ে এই অনুমতিগুলো পাওয়া যায় না। প্রকৃত স্বয়ংক্রিয় পাঠানোর জন্য আলাদা Android অ্যাপ ও Telegram-এর সমর্থিত সংযোগ/অনুমতি দরকার; AI সার্ভার-ভিত্তিক উত্তর দিতে ইন্টারনেটও লাগে।</div>
+</section>
+<footer>MAHI AI REPLY • Created as an offline HTML helper</footer>
+</main>
+<script>
+const ids=['enabled','everyone','simple','ai','product','asking','minimum','counter','style','quick'];
+function saveSettings(){
+ const data={};ids.forEach(id=>{const e=document.getElementById(id);data[id]=e.type==='checkbox'?e.checked:e.value});
+ try{localStorage.setItem('mahiReplySettings',JSON.stringify(data));document.getElementById('saved').textContent=' সেভ হয়েছে (এই ডিভাইসে)।'}catch(e){document.getElementById('saved').textContent='এই ব্রাউজারে সেভ করা যায়নি।'}
+}
+function loadSettings(){try{const d=JSON.parse(localStorage.getItem('mahiReplySettings')||'{}');ids.forEach(id=>{if(d[id]===undefined)return;const e=document.getElementById(id);if(e.type==='checkbox')e.checked=d[id];else e.value=d[id]})}catch(e){}}
+function generate(){
+ const out=document.getElementById('answer');
+ if(!document.getElementById('enabled').checked){out.textContent='সহকারী বন্ধ আছে। সেটিংস থেকে চালু করুন।';return}
+ const msg=document.getElementById('incoming').value.trim();
+ const product=document.getElementById('product').value.trim()||'পণ্য';
+ const asking=Number(document.getElementById('asking').value), min=Number(document.getElementById('minimum').value);
+ const counter=Number(document.getElementById('counter').value)||Math.round((asking+min)/2);
+ const style=document.getElementById('style').value;
+ if(!msg){out.textContent='আগে ক্রেতার মেসেজ লিখুন।';return}
+ if(!asking||!min||min>asking){out.textContent='সঠিক চাওয়া দাম ও সর্বনিম্ন দাম লিখুন। সর্বনিম্ন দাম চাওয়া দামের বেশি হতে পারবে না।';return}
+ const m=msg.match(/(\d[\d,]*)\s*(টাকা|৳|tk|taka)?/i);
+ let text='';
+ if(!document.getElementById('everyone').checked){text='এই সেটিংসে সবার জন্য উত্তর তৈরি বন্ধ আছে।';}
+ else if(m){
+  const offer=Number(m[1].replace(/,/g,''));
+  if(offer<min) text=`ধন্যবাদ। ${product}-এর সর্বনিম্ন দাম ${min.toLocaleString('en-US')} টাকা। এর নিচে দেওয়া সম্ভব নয়। নিতে চাইলে জানাবেন।`;
+  else if(offer<asking) text=`আপনার প্রস্তাবের জন্য ধন্যবাদ। আমার চাওয়া দাম ${asking.toLocaleString('en-US')} টাকা। ${Math.max(min,Math.min(asking,counter)).toLocaleString('en-US')} টাকা দিতে পারলে আপনাকে দিতে পারব।`;
+  else text=`ধন্যবাদ! ${product}-এর দাম ${asking.toLocaleString('en-US')} টাকা। নিতে চাইলে জানাবেন।`;
+ }else if(/শেষ|কম|দাম|price|last/i.test(msg)){
+  text=`${product}-এর চাওয়া দাম ${asking.toLocaleString('en-US')} টাকা। সর্বনিম্ন ${min.toLocaleString('en-US')} টাকা। এর নিচে দেওয়া সম্ভব নয়।`;
+ }else if(/আছে|available|নিব|নেব|কিনব/i.test(msg)){
+  text=`জি, ${product} সম্পর্কে জানতে পারেন। দাম ${asking.toLocaleString('en-US')} টাকা। আপনার কোনো প্রশ্ন থাকলে লিখুন।`;
+ }else{
+  text=style==='firm'?`মেসেজের জন্য ধন্যবাদ। ${product}-এর দাম ${asking.toLocaleString('en-US')} টাকা। কোনো নির্দিষ্ট প্রস্তাব থাকলে জানাতে পারেন। সর্বনিম্ন দাম ${min.toLocaleString('en-US')} টাকা।`:`ধন্যবাদ মেসেজ করার জন্য। ${product}-এর দাম ${asking.toLocaleString('en-US')} টাকা। কী জানতে চান বলুন, সাহায্য করছি।`;
+ }
+ out.textContent=text;
+}
+function copyText(){const t=document.getElementById('answer').textContent;navigator.clipboard?.writeText(t).then(()=>alert('উত্তর কপি হয়েছে।')).catch(()=>alert('উত্তরটি চেপে ধরে কপি করুন।'))}
+function copyQuick(){const t=document.getElementById('quick').value;navigator.clipboard?.writeText(t).then(()=>alert('দ্রুত উত্তর কপি হয়েছে।')).catch(()=>alert('লেখাটি চেপে ধরে কপি করুন।'))}
+loadSettings();
+</script></body></html>
